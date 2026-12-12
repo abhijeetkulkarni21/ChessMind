@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChessMind | Understand Every Move</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #101820;
+    color: #e8edf2;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 20px 7%;
+    border-bottom: 1px solid #293642;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo { font-size: 25px; font-weight: bold; }
+.logo span { color: #64c99b; }
+
+main {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+h1 { margin-bottom: 8px; }
+.subtitle { color: #9baab7; margin-top: 0; }
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 550px) minmax(250px, 1fr);
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.board {
+    width: 100%;
+    aspect-ratio: 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    border: 5px solid #263744;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(25px, 5vw, 54px);
+    user-select: none;
+}
+
+.light { background: #e9dfc9; }
+.dark { background: #77977d; }
+
+.panel {
+    background: #1a2732;
+    border: 1px solid #30404d;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+button, .upload {
+    background: #64c99b;
+    color: #10221b;
+    border: none;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover, .upload:hover { opacity: .85; }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.secondary {
+    background: #334553;
+    color: white;
+}
+
+.move-list {
+    margin-top: 20px;
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.move {
+    background: #293946;
+    color: white;
+    padding: 7px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.move.active { background: #64c99b; color: #10221b; }
+
+.status {
+    color: #64c99b;
+    margin-top: 12px;
+    min-height: 20px;
+}
+
+input[type=file] { display: none; }
+
+.info { color: #aab7c2; font-size: 14px; }
+
+@media(max-width: 750px) {
+    .layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Chess<span>Mind</span></div>
+    <div class="info">Understand Every Move</div>
+</header>
+
+<main>
+    <h1>Chess Game Analyzer</h1>
+    <p class="subtitle">
+        Upload your game and understand it move by move.
+    </p>
+
+    <label class="upload" for="pgnFile">Upload PGN Game</label>
+    <input type="file" id="pgnFile" accept=".pgn,.txt">
+
+    <button class="secondary" id="sampleBtn">Load Sample Game</button>
+
+    <div class="layout">
+
+        <section>
+            <div class="board" id="board"></div>
+
+            <div class="controls">
+                <button class="secondary" id="firstBtn">|◀</button>
+                <button class="secondary" id="prevBtn">◀ Previous</button>
+                <button id="nextBtn">Next ▶</button>
+                <button class="secondary" id="lastBtn">▶|</button>
+            </div>
+
+            <p id="positionInfo" class="info">Starting position</p>
+        </section>
+
+        <section class="panel">
+            <h2>Game Information</h2>
+            <p id="white">White: -</p>
+            <p id="black">Black: -</p>
+            <p id="result">Result: -</p>
+
+            <hr style="border-color:#34434e">
+
+            <h3>Current Move</h3>
+            <h2 id="currentMove">Starting Position</h2>
+
+            <p class="info">Click any move to navigate to that position.</p>
+
+            <div id="moveList" class="move-list"></div>
+
+            <p class="status" id="status">Load a PGN game to begin.</p>
+        </section>
+
+    </div>
+</main>
+
+<script type="module">
+import { Chess } from
+"https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+
+const boardElement = document.getElementById("board");
+
+const pieces = {
+    w: { k:"♔", q:"♕", r:"♖", b:"♗", n:"♘", p:"♙" },
+    b: { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" }
+};
+
+const game = new Chess();
+
+let moves = [];
+let currentIndex = 0;
+let headers = {};
+
+const samplePGN = `
+[Event "Sample Game"]
+[White "Player A"]
+[Black "Player B"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6
+4. Ng5 d5 5. exd5 Nxd5 6. Nxf7
+`;
+
+function renderBoard() {
+    boardElement.innerHTML = "";
+
+    const position = game.board();
+
+    for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+            const square = document.createElement("div");
+
+            square.className =
+                "square " + ((row + col) % 2 === 0 ? "light" : "dark");
+
+            const piece = position[row][col];
+
+            if (piece) {
+                square.textContent = pieces[piece.color][piece.type];
+            }
+
+            boardElement.appendChild(square);
+        }
+    }
+}
+
+function showPosition(index) {
+    currentIndex = index;
+
+    game.reset();
+
+    for (let i = 0; i < index; i++) {
+        game.move(moves[i].san);
+    }
+
+    renderBoard();
+    renderMoveList();
+
+    if (index === 0) {
+        document.getElementById("currentMove").textContent =
+            "Starting Position";
+    } else {
+        const move = moves[index - 1];
+        const moveNumber = Math.ceil(index / 2);
+        const color = index % 2 === 1 ? "White" : "Black";
+
+        document.getElementById("currentMove").textContent =
+            `${moveNumber}. ${color}: ${move.san}`;
+    }
+
+    document.getElementById("positionInfo").textContent =
+        `Position ${index} / ${moves.length}`;
+
+    document.getElementById("status").textContent =
+        index === moves.length ? "Game position reached." : "Game loaded successfully.";
+}
+
+function renderMoveList() {
+    const list = document.getElementById("moveList");
+    list.innerHTML = "";
+
+    moves.forEach((move, index) => {
+        const item = document.createElement("span");
+
+        item.className = "move" +
+            (index === currentIndex - 1 ? " active" : "");
+
+        item.textContent =
+            `${Math.floor(index / 2) + 1}${index % 2 === 0 ? "." : "..."} ${move.san}`;
+
+        item.addEventListener("click", () => showPosition(index + 1));
+
+        list.appendChild(item);
+    });
+}
+
+function loadPGN(pgn) {
+    try {
+        game.reset();
+        game.loadPgn(pgn);
+
+        moves = game.history({ verbose: true });
+        headers = game.getHeaders();
+
+        document.getElementById("white").textContent =
+            "White: " + (headers.White || "Unknown");
+
+        document.getElementById("black").textContent =
+            "Black: " + (headers.Black || "Unknown");
+
+        document.getElementById("result").textContent =
+            "Result: " + (headers.Result || "Not recorded");
+
+        showPosition(0);
+
+        document.getElementById("status").textContent =
+            `Successfully loaded ${moves.length} moves!`;
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Could not read PGN: " + error.message;
+    }
+}
+
+document.getElementById("pgnFile").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const pgn = await file.text();
+    loadPGN(pgn);
+});
+
+document.getElementById("sampleBtn").addEventListener("click", () => {
+    loadPGN(samplePGN);
+});
+
+document.getElementById("firstBtn").addEventListener("click", () => {
+    showPosition(0);
+});
+
+document.getElementById("prevBtn").addEventListener("click", () => {
+    showPosition(Math.max(0, currentIndex - 1));
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+    showPosition(Math.min(moves.length, currentIndex + 1));
+});
+
+document.getElementById("lastBtn").addEventListener("click", () => {
+    showPosition(moves.length);
+});
+
+renderBoard();
+</script>
+
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -347,6 +346,225 @@ hr {
         padding: 4px;
     }
 }
+
+.engine-panel {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.engine-panel h2 {
+    color: var(--green);
+}
+
+#engineStatus {
+    margin-top: 15px;
+    color: var(--muted);
+}
+
+#engineResults {
+    margin-top: 15px;
+}
+
+.candidate {
+    background: #263945;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 10px;
+}
+
+.candidate strong {
+    color: var(--green);
+}
+
+.evaluation {
+    float: right;
+    color: #e9d58b;
+    font-weight: bold;
+}
+
+#analyzeGameBtn {
+    background: #e9d58b;
+    margin-left: 8px;
+}
+
+.analysis-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.analysis-table th,
+.analysis-table td {
+    padding: 11px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.analysis-table th {
+    color: var(--muted);
+}
+
+.analysis-table tr {
+    cursor: pointer;
+}
+
+.analysis-table tr:hover {
+    background: #30414d;
+}
+
+.class-best,
+.class-good {
+    color: #64c99b;
+    font-weight: bold;
+}
+
+.class-inaccuracy {
+    color: #e9d58b;
+    font-weight: bold;
+}
+
+.class-mistake {
+    color: #f39b54;
+    font-weight: bold;
+}
+
+.class-blunder {
+    color: #ff6868;
+    font-weight: bold;
+}
+
+.analysis-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.summary-card {
+    padding: 13px;
+    border-radius: 8px;
+    background: #263945;
+}
+
+.summary-card strong {
+    display: block;
+    font-size: 23px;
+    margin-top: 6px;
+}
+
+#gameAnalysisProgress {
+    margin-top: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+#gameAnalysisResults {
+    overflow-x: auto;
+}
+
+@media(max-width: 500px) {
+    .analysis-table {
+        font-size: 12px;
+    }
+
+    .analysis-table th,
+    .analysis-table td {
+        padding: 9px 5px;
+    }
+}
+
+#openingStatus {
+    margin-top: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+#openingResults {
+    margin-top: 15px;
+}
+
+.opening-card {
+    background: #263945;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 18px;
+    margin-top: 12px;
+}
+
+.opening-card h3 {
+    color: var(--green);
+    margin-top: 5px;
+}
+
+.opening-detail {
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.6;
+}
+#moveExplanation {
+    margin-top: 18px;
+}
+
+.explanation-card {
+    background: #263945;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.explanation-card h3 {
+    color: var(--green);
+    margin-top: 0;
+}
+
+.warning-text {
+    color: #ff6868;
+    font-weight: bold;
+}
+
+.safe-text {
+    color: #64c99b;
+    font-weight: bold;
+}
+
+
+.pgn-import {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 20px 0 25px;
+}
+
+.pgn-import h3 {
+    margin-top: 0;
+    color: var(--green);
+}
+
+#pgnText {
+    width: 100%;
+    background: #101820;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 12px;
+    font-family: monospace;
+    font-size: 13px;
+    resize: vertical;
+    margin-bottom: 12px;
+}
+
+#pgnText:focus {
+    outline: 1px solid var(--green);
+}
+
 </style>
 </head>
 
@@ -378,6 +596,20 @@ hr {
         </button>
 
     </div>
+
+<div class="pgn-import">
+    <h3>Or paste PGN notation</h3>
+
+    <textarea
+        id="pgnText"
+        placeholder="Paste your PGN game here..."
+        rows="7"
+    ></textarea>
+
+    <button id="importPgnBtn">
+        Import PGN Text
+    </button>
+</div>
 
     <div class="layout">
 
@@ -444,6 +676,51 @@ hr {
         </section>
 
     </div>
+
+
+<!-- STOCKFISH ANALYSIS PANEL -->
+<section class="engine-panel" id="enginePanel">
+
+    <h2>♟ Stockfish Engine Analysis</h2>
+
+    <p>Analyze the current position or your complete game.</p>
+
+    <button id="analyzeBtn" disabled>
+        Analyze Current Position
+    </button>
+
+    <button id="analyzeGameBtn" disabled>
+        Analyze Full Game
+    </button>
+
+    <div id="engineStatus">
+        Initializing Stockfish...
+    </div>
+
+    <div id="engineResults"></div>
+
+<hr>
+
+<h2>♟ Opening Identification</h2>
+
+<button id="identifyOpeningBtn" disabled>
+    Identify Opening
+</button>
+
+<div id="openingStatus">
+    Load a PGN game to identify its opening.
+</div>
+
+<div id="openingResults"></div>
+
+    <hr>
+
+    <h2>Full Game Report</h2>
+<div id="gameAnalysisProgress"></div>
+<div id="moveExplanation"></div>
+<div id="gameAnalysisResults"></div>
+
+</section>
 
     <div class="footer">
         CHESSMIND · UNDERSTAND THE REASON BEHIND EVERY MOVE
@@ -570,6 +847,7 @@ function renderBoard() {
     }
 }
 
+
 function renderMoveList() {
 
     const list = document.getElementById("moveList");
@@ -589,12 +867,19 @@ function renderMoveList() {
             `${moveNumber}${index % 2 === 0 ? "." : "..."} ${move.san}`;
 
         item.addEventListener("click", () => {
+
             showPosition(index + 1);
+
+            if (classifiedMoves.length > 0) {
+                explainMove(index);
+            }
+
         });
 
         list.appendChild(item);
     });
 }
+
 
 function showPosition(index) {
 
@@ -653,6 +938,21 @@ function updateButtons() {
 }
 
 function loadPGN(pgn) {
+    // Reset previous game analysis
+classifiedMoves = [];
+analysisPositions = [];
+analysisMoves = [];
+analysisIndex = 0;
+
+previousEvaluation = null;
+previousBestMove = null;
+previousSearchInfo = null;
+
+gameAnalysisResults.innerHTML = "";
+gameAnalysisProgress.textContent = "";
+engineResults.innerHTML = "";
+
+document.getElementById("moveExplanation").innerHTML = "";
 
     try {
 
@@ -661,7 +961,10 @@ function loadPGN(pgn) {
         game.loadPgn(pgn);
 
         moves = game.history({ verbose: true });
-
+        updateOpeningButton();
+if (engineReady) {
+    analyzeGameBtn.disabled = moves.length === 0;
+}
         headers = game.getHeaders();
 
         document.getElementById("white").textContent =
@@ -707,6 +1010,22 @@ document.getElementById("sampleBtn")
 
 });
 
+document.getElementById("importPgnBtn")
+.addEventListener("click", () => {
+
+    const pgn = document.getElementById("pgnText").value.trim();
+
+    if (!pgn) {
+        document.getElementById("status").textContent =
+            "Please paste a PGN game first.";
+        return;
+    }
+
+    loadPGN(pgn);
+
+});
+
+
 document.getElementById("firstBtn")
 .addEventListener("click", () => {
 
@@ -734,6 +1053,1818 @@ document.getElementById("lastBtn")
     showPosition(moves.length);
 
 });
+
+// =====================================
+// STOCKFISH ENGINE
+// =====================================
+
+let stockfishWorker = null;
+let engineReady = false;
+let engineMode = null;
+
+let currentSearchInfo = null;
+
+const analyzeBtn = document.getElementById("analyzeBtn");
+const analyzeGameBtn = document.getElementById("analyzeGameBtn");
+
+const engineStatus = document.getElementById("engineStatus");
+const engineResults = document.getElementById("engineResults");
+
+const gameAnalysisProgress =
+    document.getElementById("gameAnalysisProgress");
+
+const gameAnalysisResults =
+    document.getElementById("gameAnalysisResults");
+
+
+// =====================================
+// INITIALIZE ENGINE
+// =====================================
+
+function initializeStockfish() {
+
+    engineStatus.textContent = "Starting Stockfish...";
+
+    try {
+
+        stockfishWorker = new Worker(
+            "./engine/stockfish-19-lite-single.js"
+        );
+
+        stockfishWorker.onmessage = function(event) {
+
+            const message = String(event.data);
+
+            console.log("Stockfish:", message);
+
+            if (message === "uciok") {
+
+                stockfishWorker.postMessage("isready");
+            }
+
+            if (message === "readyok") {
+
+                engineReady = true;
+
+                engineStatus.textContent =
+                    "Stockfish ready!";
+
+                analyzeBtn.disabled = false;
+                analyzeGameBtn.disabled = moves.length === 0;
+            }
+
+            if (message.startsWith("info ")) {
+
+                saveSearchInfo(message);
+            }
+
+            if (message.startsWith("bestmove ")) {
+
+                handleBestMove(message);
+            }
+        };
+
+        stockfishWorker.onerror = function(error) {
+
+            engineStatus.textContent =
+                "Stockfish error. Check browser console.";
+
+            console.error(error);
+        };
+
+        stockfishWorker.postMessage("uci");
+
+    } catch (error) {
+
+        engineStatus.textContent =
+            "Unable to start Stockfish: " + error.message;
+    }
+}
+
+
+// =====================================
+// SAVE THE BEST EVALUATION LINE
+// =====================================
+
+function saveSearchInfo(message) {
+
+    const depthMatch = message.match(/\bdepth (\d+)/);
+    const cpMatch = message.match(/\bscore cp (-?\d+)/);
+    const mateMatch = message.match(/\bscore mate (-?\d+)/);
+
+    if (!depthMatch) return;
+
+    const depth = Number(depthMatch[1]);
+
+    if (!cpMatch && !mateMatch) return;
+
+    if (
+        !currentSearchInfo ||
+        depth >= currentSearchInfo.depth
+    ) {
+
+        currentSearchInfo = {
+            depth: depth,
+            type: cpMatch ? "cp" : "mate",
+            value: Number(
+                cpMatch ? cpMatch[1] : mateMatch[1]
+            )
+        };
+    }
+}
+
+
+// =====================================
+// CONVERT EVALUATION TO WHITE'S VIEW
+// =====================================
+
+function getWhiteEvaluation(info, fen) {
+
+    if (!info) return null;
+
+    let value;
+
+    if (info.type === "cp") {
+
+        value = info.value;
+
+    } else {
+
+        // Approximate mate scores for comparison.
+        value =
+            Math.sign(info.value) *
+            (100000 - Math.abs(info.value) * 100);
+    }
+
+    const sideToMove = fen.split(" ")[1];
+
+    return sideToMove === "w" ? value : -value;
+}
+
+
+// =====================================
+// CONVERT UCI MOVE TO SAN
+// =====================================
+
+function uciToSan(uci, fen) {
+
+    if (!uci || uci === "(none)" || uci === "0000") {
+        return "No legal move";
+    }
+
+    try {
+
+        const tempGame = new window.Chess(fen);
+
+        const move = tempGame.move({
+            from: uci.substring(0, 2),
+            to: uci.substring(2, 4),
+            promotion: uci.length > 4
+                ? uci.substring(4, 5)
+                : "q"
+        });
+
+        return move ? move.san : uci;
+
+    } catch (error) {
+
+        return uci;
+    }
+}
+
+
+// =====================================
+// CURRENT POSITION ANALYSIS
+// =====================================
+
+analyzeBtn.addEventListener("click", function() {
+
+    if (!engineReady || engineMode) return;
+
+    engineMode = "current";
+
+    currentSearchInfo = null;
+
+    engineResults.innerHTML = "";
+
+    engineStatus.textContent =
+        "Analyzing current position...";
+
+    analyzeBtn.disabled = true;
+    analyzeGameBtn.disabled = true;
+
+    stockfishWorker.postMessage("ucinewgame");
+
+    stockfishWorker.postMessage(
+        "position fen " + game.fen()
+    );
+
+    stockfishWorker.postMessage("go depth 15");
+});
+
+
+// =====================================
+// FULL GAME ANALYSIS DATA
+// =====================================
+
+let analysisPositions = [];
+let analysisMoves = [];
+let analysisIndex = 0;
+
+let previousEvaluation = null;
+let previousBestMove = null;
+let previousSearchInfo = null;
+let classifiedMoves = [];
+
+
+// =====================================
+// START FULL GAME ANALYSIS
+// =====================================
+
+analyzeGameBtn.addEventListener("click", function() {
+
+    if (!engineReady || engineMode || moves.length === 0) {
+        return;
+    }
+
+    const replay = new window.Chess();
+
+    analysisPositions = [];
+    analysisMoves = [...moves];
+
+    classifiedMoves = [];
+
+    previousEvaluation = null;
+    previousBestMove = null;
+    previousSearchInfo = null;
+
+    analysisIndex = 0;
+
+    // Save the FEN before every move.
+    analysisPositions.push(replay.fen());
+
+    for (const move of analysisMoves) {
+
+        replay.move({
+            from: move.from,
+            to: move.to,
+            promotion: move.promotion
+        });
+
+        analysisPositions.push(replay.fen());
+    }
+
+    engineMode = "full";
+
+    engineResults.innerHTML = "";
+    gameAnalysisResults.innerHTML = "";
+
+    gameAnalysisProgress.textContent =
+        `Starting analysis: ${analysisMoves.length} moves.`;
+
+    engineStatus.textContent =
+        "Full game analysis running...";
+
+    analyzeBtn.disabled = true;
+    analyzeGameBtn.disabled = true;
+
+    stockfishWorker.postMessage("ucinewgame");
+
+    startNextPositionAnalysis();
+});
+
+
+// =====================================
+// ANALYZE POSITIONS ONE BY ONE
+// =====================================
+
+function startNextPositionAnalysis() {
+
+    currentSearchInfo = null;
+
+    const total = analysisPositions.length;
+
+    gameAnalysisProgress.textContent =
+        `Analyzing position ${analysisIndex + 1} of ${total}...`;
+
+    stockfishWorker.postMessage(
+        "position fen " + analysisPositions[analysisIndex]
+    );
+
+    stockfishWorker.postMessage("go depth 10");
+}
+
+
+// =====================================
+// HANDLE ENGINE RESPONSE
+// =====================================
+
+function handleBestMove(message) {
+
+    const parts = message.trim().split(/\s+/);
+    const bestMove = parts[1];
+
+    if (engineMode === "current") {
+
+        displayCurrentPositionResult(bestMove);
+
+        finishEngineTask();
+
+        return;
+    }
+
+    if (engineMode === "full") {
+
+        processFullGamePosition(bestMove);
+    }
+}
+
+
+// =====================================
+// PROCESS EACH POSITION
+// =====================================
+
+
+function processFullGamePosition(bestMove) {
+
+    const fen = analysisPositions[analysisIndex];
+
+    const whiteEvaluation =
+        getWhiteEvaluation(currentSearchInfo, fen);
+
+    if (whiteEvaluation === null) {
+        engineStatus.textContent =
+            "Could not read engine evaluation.";
+
+        finishEngineTask();
+        return;
+    }
+
+    if (analysisIndex > 0) {
+
+        const moveIndex = analysisIndex - 1;
+        const move = analysisMoves[moveIndex];
+        const mover = move.color;
+
+        const before = mover === "w"
+            ? previousEvaluation
+            : -previousEvaluation;
+
+        const after = mover === "w"
+            ? whiteEvaluation
+            : -whiteEvaluation;
+
+        const centipawnLoss = Math.max(0, before - after);
+
+        const playedUci =
+            move.from + move.to + (move.promotion || "");
+
+        const isBestMove =
+            playedUci === previousBestMove;
+
+        // Was a forced mate available before this move?
+        const missedMate =
+            previousSearchInfo !== null &&
+            previousSearchInfo.type === "mate" &&
+            previousSearchInfo.value > 0 &&
+            !isBestMove;
+
+        const classification =
+            classifyMove(centipawnLoss, isBestMove);
+
+        classifiedMoves.push({
+            number: Math.floor(moveIndex / 2) + 1,
+            color: mover === "w" ? "White" : "Black",
+            san: move.san,
+            classification: classification,
+            loss: centipawnLoss / 100,
+            bestMoveUci: previousBestMove,
+            missedMate: missedMate,
+            missedMateIn: missedMate
+                ? previousSearchInfo.value
+                : null
+        });
+    }
+
+    // Save this position's information before starting
+    // the next search, which resets currentSearchInfo.
+    previousEvaluation = whiteEvaluation;
+    previousBestMove = bestMove;
+
+    previousSearchInfo = currentSearchInfo
+        ? { ...currentSearchInfo }
+        : null;
+
+    analysisIndex++;
+
+    if (analysisIndex < analysisPositions.length) {
+        startNextPositionAnalysis();
+    } else {
+        displayFullGameReport();
+        finishEngineTask();
+    }
+}
+
+
+// =====================================
+// CLASSIFY MOVES
+// =====================================
+
+function classifyMove(loss, isBestMove) {
+
+    if (isBestMove) return "Best";
+
+    if (loss <= 50) return "Good";
+
+    if (loss <= 100) return "Inaccuracy";
+
+    if (loss <= 200) return "Mistake";
+
+    return "Blunder";
+}
+
+
+// =====================================
+// DISPLAY CURRENT POSITION RESULT
+// =====================================
+
+function displayCurrentPositionResult(bestMove) {
+
+    const fen = game.fen();
+
+    const san = uciToSan(bestMove, fen);
+
+    const whiteEval =
+        getWhiteEvaluation(currentSearchInfo, fen);
+
+    let evaluationText = "Unavailable";
+
+    if (whiteEval !== null) {
+
+        evaluationText =
+            (whiteEval >= 0 ? "+" : "") +
+            (whiteEval / 100).toFixed(2) +
+            " (White perspective)";
+    }
+
+    engineResults.innerHTML = `
+        <div class="candidate">
+            <strong>Best Move</strong>
+            <h2>${san}</h2>
+            <p>
+                <strong>Evaluation:</strong>
+                <span class="evaluation">${evaluationText}</span>
+            </p>
+            <p>
+                <strong>Search Depth:</strong>
+                ${currentSearchInfo
+                    ? currentSearchInfo.depth
+                    : "Unavailable"}
+            </p>
+            <p><strong>Engine:</strong> Stockfish 19 Lite</p>
+        </div>
+    `;
+}
+
+
+// =====================================
+// DISPLAY FULL GAME REPORT
+// =====================================
+
+function displayFullGameReport() {
+
+    const counts = {
+        Best: 0,
+        Good: 0,
+        Inaccuracy: 0,
+        Mistake: 0,
+        Blunder: 0
+    };
+
+    classifiedMoves.forEach(item => {
+        counts[item.classification]++;
+    });
+
+    let tableRows = "";
+
+    classifiedMoves.forEach((item, index) => {
+
+        const cssClass =
+            "class-" + item.classification.toLowerCase();
+
+        tableRows += `
+            <tr data-index="${index}">
+                <td>${item.number}${item.color === "White" ? "." : "..."}</td>
+                <td>${item.color}</td>
+                <td><strong>${item.san}</strong></td>
+                <td class="${cssClass}">
+                    ${item.classification}
+                </td>
+                <td>${item.loss.toFixed(2)}</td>
+            </tr>
+        `;
+    });
+
+    gameAnalysisResults.innerHTML = `
+
+        <div class="analysis-summary">
+
+            <div class="summary-card">
+                Best
+                <strong class="class-best">${counts.Best}</strong>
+            </div>
+
+            <div class="summary-card">
+                Good
+                <strong class="class-good">${counts.Good}</strong>
+            </div>
+
+            <div class="summary-card">
+                Inaccuracies
+                <strong class="class-inaccuracy">${counts.Inaccuracy}</strong>
+            </div>
+
+            <div class="summary-card">
+                Mistakes
+                <strong class="class-mistake">${counts.Mistake}</strong>
+            </div>
+
+            <div class="summary-card">
+                Blunders
+                <strong class="class-blunder">${counts.Blunder}</strong>
+            </div>
+
+        </div>
+
+        <table class="analysis-table">
+
+            <thead>
+                <tr>
+                    <th>Move</th>
+                    <th>Player</th>
+                    <th>Played</th>
+                    <th>Classification</th>
+                    <th>Loss (pawns)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${tableRows}
+            </tbody>
+
+        </table>
+    `;
+
+    // Clicking a report row jumps to that move.
+    gameAnalysisResults
+        .querySelectorAll("tbody tr")
+        .forEach(row => {
+
+            row.addEventListener("click", function() {
+
+                const index = Number(this.dataset.index);
+
+                showPosition(index + 1);
+                explainMove(index);
+            });
+        });
+
+    gameAnalysisProgress.textContent =
+        `Analysis complete! Evaluated ${analysisMoves.length} moves.`;
+        // Automatically explain the first move after analysis.
+if (classifiedMoves.length > 0) {
+    showPosition(1);
+    explainMove(0);
+}
+}
+// =====================================
+// HANGING PIECE DETECTOR
+// =====================================
+
+function detectFork(position, move) {
+
+    const opponent = move.color === "w" ? "b" : "w";
+
+    // A fork is detected by checking attacks
+    // from the piece that just moved.
+    const attackedSquares = [];
+
+    const board = position.board();
+    const files = "abcdefgh";
+
+    for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+
+            const piece = board[row][col];
+
+            if (!piece || piece.color !== opponent) continue;
+
+            const square = files[col] + (8 - row);
+
+            if (position.isAttacked(square, move.color)) {
+                attackedSquares.push({
+                    square: square,
+                    type: piece.type
+                });
+            }
+        }
+    }
+
+    // The king is especially important.
+    const kingAttacked = attackedSquares.some(
+        piece => piece.type === "k"
+    );
+
+    const valuableTargets = attackedSquares.filter(
+        piece => ["q", "r", "b", "n"].includes(piece.type)
+    );
+
+    if (valuableTargets.length >= 2) {
+        return {
+            detected: true,
+            kingAttacked: kingAttacked,
+            targets: valuableTargets
+        };
+    }
+
+    return {
+        detected: false,
+        kingAttacked: false,
+        targets: []
+    };
+}
+
+
+function detectPins(position, move) {
+
+    const board = position.board();
+    const files = "abcdefgh";
+    const pins = [];
+
+    const directions = [
+        [-1, 0], [1, 0], [0, -1], [0, 1],
+        [-1, -1], [-1, 1], [1, -1], [1, 1]
+    ];
+
+    for (const kingColor of ["w", "b"]) {
+
+        const pinnerColor = kingColor === "w" ? "b" : "w";
+
+        let kingRow = -1;
+        let kingCol = -1;
+
+        // Find king
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const p = board[r][c];
+
+                if (p && p.type === "k" && p.color === kingColor) {
+                    kingRow = r;
+                    kingCol = c;
+                }
+            }
+        }
+
+        if (kingRow === -1) continue;
+
+        for (const [dr, dc] of directions) {
+
+            let r = kingRow + dr;
+            let c = kingCol + dc;
+
+            let pinnedPiece = null;
+
+            while (
+                r >= 0 && r < 8 &&
+                c >= 0 && c < 8
+            ) {
+
+                const p = board[r][c];
+
+                if (p) {
+
+                    if (!pinnedPiece) {
+
+                        if (p.color !== kingColor) break;
+
+                        pinnedPiece = {
+                            type: p.type,
+                            square: files[c] + (8 - r)
+                        };
+
+                    } else {
+
+                        const diagonal = dr !== 0 && dc !== 0;
+
+                        const validSlider =
+                            p.color === pinnerColor &&
+                            (
+                                p.type === "q" ||
+                                (diagonal && p.type === "b") ||
+                                (!diagonal && p.type === "r")
+                            );
+
+                        if (validSlider) {
+                            pins.push({
+                                piece: pinnedPiece.type,
+                                square: pinnedPiece.square,
+                                pinner: p.type,
+                                pinnerSquare: files[c] + (8 - r),
+                                pinnedColor: kingColor
+                            });
+                        }
+
+                        break;
+                    }
+                }
+
+                r += dr;
+                c += dc;
+            }
+        }
+    }
+
+    return pins;
+}
+
+
+function detectSacrifice(position, move, evaluationLoss) {
+
+    const piece = position.get(move.to);
+
+    if (!piece || piece.type === "k") {
+        return { detected: false };
+    }
+
+    const pieceNames = {
+        p: "Pawn",
+        n: "Knight",
+        b: "Bishop",
+        r: "Rook",
+        q: "Queen"
+    };
+
+    const pieceValues = {
+        p: 1,
+        n: 3,
+        b: 3,
+        r: 5,
+        q: 9
+    };
+
+    const opponent = move.color === "w" ? "b" : "w";
+
+    // Find actual legal captures of the moved piece.
+    const legalCaptures = position.moves({ verbose: true })
+        .filter(candidate =>
+            candidate.to === move.to &&
+            candidate.captured
+        );
+
+    if (legalCaptures.length === 0) {
+        return { detected: false };
+    }
+
+    const defenders = position.attackers(move.to, move.color);
+
+    let status = "unverified";
+
+    if (typeof evaluationLoss === "number") {
+        status = evaluationLoss <= 0.5
+            ? "potential sacrifice"
+            : "likely mistake";
+    }
+
+    return {
+        detected: true,
+        piece: piece.type,
+        pieceName: pieceNames[piece.type],
+        square: move.to,
+        value: pieceValues[piece.type],
+        attackers: legalCaptures.length,
+        defenders: defenders.length,
+        evaluationLoss: evaluationLoss,
+        status: status
+    };
+}
+
+
+function detectSkewer(position, move) {
+
+    const slider = position.get(move.to);
+
+    // Only rooks, bishops and queens can create skewers.
+    if (!slider || !["r", "b", "q"].includes(slider.type)) {
+        return { detected: false };
+    }
+
+    const opponent = move.color === "w" ? "b" : "w";
+
+    const files = "abcdefgh";
+
+    const pieceValues = {
+        p: 1,
+        n: 3,
+        b: 3,
+        r: 5,
+        q: 9,
+        k: 100
+    };
+
+    const pieceNames = {
+        p: "Pawn",
+        n: "Knight",
+        b: "Bishop",
+        r: "Rook",
+        q: "Queen",
+        k: "King"
+    };
+
+    const directions = [
+        [-1, 0], [1, 0], [0, -1], [0, 1],
+        [-1, -1], [-1, 1], [1, -1], [1, 1]
+    ];
+
+    const startRow = 8 - Number(move.to[1]);
+    const startCol = files.indexOf(move.to[0]);
+
+    for (const [dr, dc] of directions) {
+
+        const diagonal = dr !== 0 && dc !== 0;
+
+        // Check whether this direction matches the slider.
+        if (
+            (slider.type === "b" && !diagonal) ||
+            (slider.type === "r" && diagonal)
+        ) {
+            continue;
+        }
+
+        let r = startRow + dr;
+        let c = startCol + dc;
+        let frontPiece = null;
+
+        while (
+            r >= 0 && r < 8 &&
+            c >= 0 && c < 8
+        ) {
+
+            const piece = position.get(files[c] + (8 - r));
+
+            if (piece) {
+
+                // Friendly pieces block the line.
+                if (piece.color === move.color) {
+                    break;
+                }
+
+                if (!frontPiece) {
+
+                    frontPiece = {
+                        type: piece.type,
+                        square: files[c] + (8 - r)
+                    };
+
+                } else {
+
+                    // Both pieces must belong to the opponent.
+                    if (
+                        piece.color === opponent &&
+                        pieceValues[frontPiece.type] <
+                        pieceValues[piece.type]
+                    ) {
+                        return {
+                            detected: true,
+                            attacker: slider.type,
+                            attackerSquare: move.to,
+                            frontPiece: frontPiece.type,
+                            frontSquare: frontPiece.square,
+                            rearPiece: piece.type,
+                            rearSquare: files[c] + (8 - r)
+                        };
+                    }
+
+                    break;
+                }
+            }
+
+            r += dr;
+            c += dc;
+        }
+    }
+
+    return { detected: false };
+}
+
+function detectDiscoveredAttack(position, move) {
+
+    const opponent = move.color === "w" ? "b" : "w";
+    const files = "abcdefgh";
+
+    const directions = [
+        [-1, 0], [1, 0], [0, -1], [0, 1],
+        [-1, -1], [-1, 1], [1, -1], [1, 1]
+    ];
+
+    const pieceNames = {
+        p: "Pawn",
+        n: "Knight",
+        b: "Bishop",
+        r: "Rook",
+        q: "Queen",
+        k: "King"
+    };
+
+    const board = position.board();
+
+    for (let row = 0; row < 8; row++) {
+        for (let col = 0; col < 8; col++) {
+
+            const slider = board[row][col];
+
+            if (
+                !slider ||
+                slider.color !== move.color ||
+                !["r", "b", "q"].includes(slider.type)
+            ) {
+                continue;
+            }
+
+            const attackerSquare = files[col] + (8 - row);
+
+            // The piece that moved cannot be the discovered attacker.
+            if (attackerSquare === move.to) continue;
+
+            for (const [dr, dc] of directions) {
+
+                const diagonal = dr !== 0 && dc !== 0;
+
+                if (
+                    (slider.type === "r" && diagonal) ||
+                    (slider.type === "b" && !diagonal)
+                ) {
+                    continue;
+                }
+
+                let r = row + dr;
+                let c = col + dc;
+                let moveSquareFound = false;
+
+                while (
+                    r >= 0 && r < 8 &&
+                    c >= 0 && c < 8
+                ) {
+
+                    const square = files[c] + (8 - r);
+
+                    if (square === move.from) {
+                        moveSquareFound = true;
+                    }
+
+                    const piece = position.get(square);
+
+                    if (piece) {
+
+                        // Friendly piece blocks the attack.
+                        if (piece.color === move.color) break;
+
+                        // Enemy target found.
+                        if (moveSquareFound) {
+                            return {
+                                detected: true,
+                                attacker: slider.type,
+                                attackerSquare: attackerSquare,
+                                target: piece.type,
+                                targetSquare: square,
+                                isCheck: piece.type === "k"
+                            };
+                        }
+
+                        break;
+                    }
+
+                    r += dr;
+                    c += dc;
+                }
+            }
+        }
+    }
+
+    return { detected: false };
+}
+
+function detectCheckmate(position) {
+    return {
+        isCheckmate: position.isCheckmate(),
+        isCheck: position.isCheck()
+    };
+}
+
+function explainMove(index) {
+    const explanationBox = document.getElementById("moveExplanation");
+
+    try {
+        const move = moves[index];
+        const beforeFen = analysisPositions[index];
+        const afterFen = analysisPositions[index + 1];
+
+        if (!move || !beforeFen || !afterFen) {
+            explanationBox.innerHTML = `
+                <div class="explanation-card">
+                    <p>Run Analyze Full Game first to generate move explanations.</p>
+                </div>
+            `;
+            return;
+        }
+
+        const position = new window.Chess(afterFen);
+
+        const pieceNames = {
+            p: "Pawn",
+            n: "Knight",
+            b: "Bishop",
+            r: "Rook",
+            q: "Queen",
+            k: "King"
+        };
+
+        const colorName = move.color === "w" ? "White" : "Black";
+        const purpose = [];
+
+        // 1. Explain castling
+        if (move.san === "O-O" || move.san === "O-O-O") {
+            purpose.push(
+                "You castled. This moves your king towards safety " +
+                "and brings your rook closer to the centre."
+            );
+        }
+
+        // 2. Explain captures
+        if (move.captured) {
+            purpose.push(
+                `You captured an opponent's ${pieceNames[move.captured]} ` +
+                `on ${move.to}.`
+            );
+        }
+
+        // 3. Explain pawn moves
+        if (move.piece === "p") {
+            const centralSquares = ["d4", "e4", "d5", "e5"];
+
+            if (centralSquares.includes(move.to)) {
+                purpose.push(
+                    `Your pawn occupies the central square ${move.to}. ` +
+                    "This helps contest the centre."
+                );
+
+                purpose.push(
+                    "Moving a central pawn can also open lines for your " +
+                    "bishops and queen."
+                );
+            } else {
+                purpose.push(
+                    `Your pawn advances from ${move.from} to ${move.to}, ` +
+                    "gaining space and potentially supporting other pieces."
+                );
+            }
+        }
+
+        // 4. Explain minor-piece development
+        const startingSquares = {
+            n: ["b1", "g1", "b8", "g8"],
+            b: ["c1", "f1", "c8", "f8"]
+        };
+
+        if (
+            (move.piece === "n" || move.piece === "b") &&
+            startingSquares[move.piece].includes(move.from)
+        ) {
+            purpose.push(
+                `You developed your ${pieceNames[move.piece].toLowerCase()} ` +
+                `from ${move.from} to ${move.to}. ` +
+                "Developing minor pieces helps prepare for castling " +
+                "and improves piece activity."
+            );
+        }
+
+        // 5. Explain occupation of central squares
+        const centralSquares = ["d4", "e4", "d5", "e5"];
+
+        if (
+            move.piece !== "p" &&
+            centralSquares.includes(move.to)
+        ) {
+            purpose.push(
+                `Your ${pieceNames[move.piece].toLowerCase()} occupies ` +
+                `the central square ${move.to}.`
+            );
+        }
+
+        // 6. Explain checks and checkmate
+        if (move.san.includes("#")) {
+            purpose.push("This move delivers CHECKMATE. The game is over.");
+        } else if (move.san.includes("+")) {
+            purpose.push(
+                "This move gives CHECK. Your opponent must respond to the king threat."
+            );
+        }
+
+        // 7. Explain promotion
+        if (move.promotion) {
+            purpose.push(
+                `Your pawn promotes to a ${pieceNames[move.promotion]}.`
+            );
+        }
+
+        // 8. General explanation if no specific rule matched
+        if (purpose.length === 0) {
+            purpose.push(
+                `Your ${pieceNames[move.piece].toLowerCase()} moves ` +
+                `from ${move.from} to ${move.to}. ` +
+                "This changes its position and may affect the control " +
+                "of important squares."
+            );
+        }
+
+        // 9. Get engine assessment
+        const engineResult = classifiedMoves[index];
+
+// Detect whether Stockfish preferred a capture
+let missedCaptureHTML = "";
+
+if (engineResult && engineResult.bestMoveUci) {
+    const beforePosition = new window.Chess(beforeFen);
+
+    const actualUci =
+        move.from + move.to + (move.promotion || "");
+
+    const bestUci = engineResult.bestMoveUci;
+
+    if (
+        /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(bestUci) &&
+        bestUci !== actualUci
+    ) {
+        const bestMove = beforePosition.move({
+            from: bestUci.substring(0, 2),
+            to: bestUci.substring(2, 4),
+            promotion: bestUci.length === 5
+                ? bestUci[4]
+                : undefined
+        });
+
+        if (bestMove && bestMove.captured) {
+            const names = {
+                p: "Pawn",
+                n: "Knight",
+                b: "Bishop",
+                r: "Rook",
+                q: "Queen",
+                k: "King"
+            };
+
+            missedCaptureHTML = `
+                <h4>Missed capture opportunity</h4>
+                <p class="warning-text">
+                    Stockfish preferred a capture instead of your move.
+                </p>
+                <p>
+                    Recommended move:
+                    <strong>${bestMove.san}</strong>
+                </p>
+                <p>
+                    This move captures an opponent's
+                    <strong>${names[bestMove.captured]}</strong>
+                    on ${bestMove.to}.
+                </p>
+                <p>
+                    Consider comparing this capture with the move you played.
+                </p>
+            `;
+        }
+    }
+}
+
+let missedMateHTML = "";
+
+if (engineResult?.missedMate) {
+
+    missedMateHTML = `
+        <div style="margin-top:12px; padding:12px;
+            border-radius:8px;
+            background:rgba(255,104,104,0.12);
+            border:1px solid rgba(255,104,104,0.4);">
+
+            <strong>Missed checkmate opportunity!</strong>
+
+            <p>
+                Stockfish found a forced mate in
+                ${engineResult.missedMateIn} move(s)
+                before your move.
+            </p>
+
+            <p>
+                You played ${move.san} instead of the engine's
+                recommended move.
+            </p>
+        </div>
+    `;
+}
+        let engineHTML = `
+            <p>Engine assessment is not available yet. Run Analyze Full Game.</p>
+        `;
+
+        if (engineResult) {
+            engineHTML = `
+                <p>
+                    <strong>${engineResult.classification}</strong>
+                    — estimated evaluation loss:
+                    ${engineResult.loss.toFixed(2)} pawns.
+                </p>
+                <p>
+                    <small>
+                        This is an approximate assessment from the
+                        current engine analysis, not a guarantee.
+                    </small>
+                </p>
+            `;
+        }
+
+        // 10. Check for potentially vulnerable pieces after the move
+        const lastMover = move.color;
+        const opponent = lastMover === "w" ? "b" : "w";
+
+        const board = position.board();
+        const files = "abcdefgh";
+        const hangingPieces = [];
+
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = board[row][col];
+
+                if (!piece) continue;
+                if (piece.color !== lastMover) continue;
+                if (piece.type === "k") continue;
+
+                const square = files[col] + (8 - row);
+
+                const attackers = position.attackers(square, opponent);
+                const defenders = position.attackers(square, lastMover);
+
+                if (
+                    attackers.length > 0 &&
+                    attackers.length > defenders.length
+                ) {
+                    hangingPieces.push({
+                        name: pieceNames[piece.type],
+                        square: square,
+                        attackers: attackers.length,
+                        defenders: defenders.length
+                    });
+                }
+            }
+        }
+
+        // 11. Detect a fork after this move
+        const forkResult = detectFork(position, move);
+
+        let forkHTML = "";
+
+        if (forkResult.detected) {
+
+            const names = {
+                p: "Pawn",
+                n: "Knight",
+                b: "Bishop",
+                r: "Rook",
+                q: "Queen",
+                k: "King"
+            };
+
+            const targets = forkResult.targets.map(piece =>
+                `${names[piece.type]} on ${piece.square}`
+            );
+
+            forkHTML = `
+                <h4>Fork detected!</h4>
+                <p class="safe-text">
+                    Your ${pieceNames[move.piece].toLowerCase()}
+                    attacks multiple enemy pieces.
+                </p>
+                <p>
+                    Targets: <strong>${targets.join(", ")}</strong>
+                </p>
+                <p>
+                    ${forkResult.kingAttacked
+                        ? "The enemy king is also under attack."
+                        : "Check whether your opponent can save both targets."}
+                </p>
+            `;
+        }
+
+        // Detect absolute pins after this move
+        const pinResults = detectPins(position, move);
+        console.log("MOVE:", move.san);
+        console.log("PIN RESULTS:", pinResults);
+        console.log("BOARD:", position.ascii());
+        console.log("PIN TEST:", move.san, pinResults);
+        
+        // Detect a potential sacrifice
+        const sacrificeResult = detectSacrifice(
+        position,
+        move,
+        classifiedMoves[index]?.loss
+        );
+
+        let sacrificeHTML = "";
+        let skewerHTML = "";
+        let discoveredAttackHTML = "";
+        let checkHTML = "";
+
+        if (sacrificeResult.detected) {
+
+        if (sacrificeResult.status === "potential sacrifice") {
+
+            sacrificeHTML = `
+            <h4>Potential sacrifice detected!</h4>
+
+            <p class="warning-text">
+                Your ${sacrificeResult.pieceName}
+                on ${sacrificeResult.square} is exposed to capture.
+            </p>
+
+            <p>
+                The piece is attacked by
+                ${sacrificeResult.attackers} enemy pieces
+                and defended by
+                ${sacrificeResult.defenders} friendly pieces.
+            </p>
+
+            <p>
+                The engine evaluation suggests that this move
+                may offer sufficient compensation for the material.
+            </p>
+        `;
+
+        } else if (sacrificeResult.status === "likely mistake") {
+
+        sacrificeHTML = `
+            <h4>Exposed piece — possible mistake</h4>
+
+            <p class="warning-text">
+                Your ${sacrificeResult.pieceName}
+                on ${sacrificeResult.square} is exposed to capture.
+            </p>
+
+            <p>
+                The engine evaluation suggests that this move
+                may have lost material without sufficient compensation.
+            </p>
+        `;
+
+        } else {
+
+        sacrificeHTML = `
+            <h4>Potential sacrifice candidate</h4>
+
+            <p>
+                Your ${sacrificeResult.pieceName}
+                on ${sacrificeResult.square} is exposed to capture.
+                Engine confirmation is unavailable.
+            </p>
+        `;
+    }
+}
+
+        
+
+// 1. Detect skewer
+const skewerResult = detectSkewer(position, move);
+
+if (skewerResult.detected) {
+
+    const skewerPieceNames = {
+        p: "Pawn",
+        n: "Knight",
+        b: "Bishop",
+        r: "Rook",
+        q: "Queen",
+        k: "King"
+    };
+
+    skewerHTML = `
+        <div style="margin-top:12px; padding:12px;
+            border-radius:8px;
+            background:rgba(245,158,11,0.12);
+            border:1px solid rgba(245,158,11,0.4);">
+
+            <strong>Skewer detected!</strong>
+
+            <p>
+                Your ${skewerPieceNames[skewerResult.attacker]}
+                on ${skewerResult.attackerSquare} attacks the
+                ${skewerPieceNames[skewerResult.frontPiece]}
+                on ${skewerResult.frontSquare}.
+            </p>
+
+            <p>
+                Behind it is the opponent's
+                ${skewerPieceNames[skewerResult.rearPiece]}
+                on ${skewerResult.rearSquare}.
+                Moving the front piece may expose the rear piece.
+            </p>
+        </div>
+    `;
+}
+
+
+// 2. Detect discovered attack
+const discoveredResult = detectDiscoveredAttack(position, move);
+
+if (discoveredResult.detected) {
+
+    const discoveredPieceNames = {
+        p: "Pawn",
+        n: "Knight",
+        b: "Bishop",
+        r: "Rook",
+        q: "Queen",
+        k: "King"
+    };
+
+    discoveredAttackHTML = `
+        <div style="margin-top:12px; padding:12px;
+            border-radius:8px;
+            background:rgba(34,197,94,0.12);
+            border:1px solid rgba(34,197,94,0.4);">
+
+            <strong>Discovered attack detected!</strong>
+
+            <p>
+                Your ${discoveredPieceNames[discoveredResult.attacker]}
+                on ${discoveredResult.attackerSquare}
+                has revealed an attack on the opponent's
+                ${discoveredPieceNames[discoveredResult.target]}
+                on ${discoveredResult.targetSquare}.
+            </p>
+
+            <p>
+                ${discoveredResult.isCheck
+                    ? "The discovered attack also gives check!"
+                    : "The opponent must respond to this newly revealed threat."}
+            </p>
+        </div>
+    `;
+}
+
+// Checkmate and check detection
+const checkResult = detectCheckmate(position);
+
+if (checkResult.isCheckmate) {
+    checkHTML = `
+        <div style="margin-top:12px; padding:12px;
+            border-radius:8px;
+            background:rgba(34,197,94,0.12);
+            border:1px solid rgba(34,197,94,0.4);">
+            <strong>Checkmate!</strong>
+            <p>The opponent's King has no legal escape. The game is over.</p>
+        </div>
+    `;
+} else if (checkResult.isCheck) {
+    checkHTML = `
+        <div style="margin-top:12px; padding:12px;
+            border-radius:8px;
+            background:rgba(245,158,11,0.12);
+            border:1px solid rgba(245,158,11,0.4);">
+            <strong>Check!</strong>
+            <p>Your move attacks the opponent's King. The King must escape, block, or capture the attacking piece.</p>
+        </div>
+    `;
+}
+
+
+        let pinHTML = "";
+
+        if (pinResults.length > 0) {
+
+            const names = {
+                p: "Pawn",
+                n: "Knight",
+                b: "Bishop",
+                r: "Rook",
+                q: "Queen",
+                k: "King"
+            };
+
+            pinHTML = `
+                <h4>Absolute pin detected!</h4>
+            `;
+
+            pinResults.forEach(pin => {
+
+                pinHTML += `
+                    <p class="warning-text">
+                        Your ${names[pin.pinner]} on ${pin.pinnerSquare}
+                        pins the enemy ${names[pin.piece]}
+                        on ${pin.square} to its king.
+                    </p>
+                    <p>
+                        Moving that enemy piece would expose its king
+                        to an attack.
+                    </p>
+                `;
+            });
+        }
+
+        // 12. Build explanation
+        let html = `
+            <div class="explanation-card">
+                <h3>Move Explanation: ${index + 1}. ${move.san}</h3>
+
+                <h4>Move purpose</h4>
+                <ul>
+        `;
+
+        purpose.forEach(item => {
+            html += `<li>${item}</li>`;
+        });
+
+        html += `
+                </ul>
+
+               <h4>Engine assessment</h4>
+                ${engineHTML}
+
+                ${missedMateHTML}
+
+                ${missedCaptureHTML}
+
+                ${forkHTML}
+
+                ${pinHTML}
+
+                ${sacrificeHTML}
+
+                ${skewerHTML}
+
+                ${discoveredAttackHTML}
+
+                ${checkHTML}
+
+                <h4>Piece safety after the move</h4>
+        `;
+
+        if (hangingPieces.length === 0) {
+            html += `
+                <p class="safe-text">
+                    No obviously under-defended pieces detected.
+                </p>
+            `;
+        } else {
+            html += `
+                <p class="warning-text">
+                    Potentially vulnerable pieces detected!
+                </p>
+            `;
+
+            hangingPieces.forEach(piece => {
+                html += `
+                    <p>
+                        <strong>${piece.name} on ${piece.square}</strong>
+                        is attacked by ${piece.attackers} opponent piece(s)
+                        and defended by ${piece.defenders} piece(s).
+                    </p>
+                `;
+            });
+
+            html += `
+                <p>
+                    This is only a basic attacker-versus-defender check.
+                    It does not prove that a piece can be safely captured.
+                </p>
+            `;
+        }
+
+        html += `</div>`;
+
+        explanationBox.innerHTML = html;
+
+    } catch (error) {
+        console.error("Move explanation error:", error);
+
+        explanationBox.innerHTML = `
+            <div class="explanation-card">
+                <p class="warning-text">
+                    Could not generate this move's explanation.
+                </p>
+                <p>Open the browser console (F12) to inspect the error.</p>
+            </div>
+        `;
+    }
+}
+
+
+
+// =====================================
+// START ENGINE
+// =====================================
+
+initializeStockfish();
+
+// =====================================
+// OPENING IDENTIFICATION
+// =====================================
+
+const identifyOpeningBtn =
+    document.getElementById("identifyOpeningBtn");
+
+const openingStatus =
+    document.getElementById("openingStatus");
+
+const openingResults =
+    document.getElementById("openingResults");
+
+
+// Enable the button after a PGN is loaded.
+function updateOpeningButton() {
+    identifyOpeningBtn.disabled = !moves || moves.length === 0;
+}
+
+
+// Convert chess.js moves into UCI notation.
+function getOpeningMoves() {
+
+    return moves.map(move => {
+
+        return move.from + move.to +
+            (move.promotion || "");
+
+    });
+}
+
+
+// =====================================
+// IDENTIFY OPENING
+// =====================================
+
+identifyOpeningBtn.addEventListener("click", async function() {
+
+    if (!moves || moves.length === 0) {
+        openingStatus.textContent = "Please load a PGN first.";
+        return;
+    }
+
+    identifyOpeningBtn.disabled = true;
+    openingResults.innerHTML = "";
+
+    openingStatus.textContent =
+        "Searching the Lichess Masters Opening Database...";
+
+    try {
+
+        // Use the first 20 plies (10 moves by each side).
+        // This focuses the search on the opening phase.
+        const playedMoves = getOpeningMoves().slice(0, 20);
+
+        const params = new URLSearchParams({
+            variant: "standard",
+            play: playedMoves.join(",")
+        });
+
+        const url =
+            "https://explorer.lichess.ovh/masters?" +
+            params.toString();
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+
+            if (response.status === 429) {
+                throw new Error(
+                    "Opening database rate limit reached. Please try again later."
+                );
+            }
+
+            throw new Error(
+                "Opening database returned HTTP " + response.status
+            );
+        }
+
+        const data = await response.json();
+
+        displayOpening(data, playedMoves.length);
+
+    } catch (error) {
+
+        openingStatus.textContent =
+            "Opening identification failed: " + error.message;
+
+        console.error("Opening error:", error);
+
+    } finally {
+
+        updateOpeningButton();
+    }
+});
+
+
+// =====================================
+// DISPLAY OPENING INFORMATION
+// =====================================
+
+function displayOpening(data, searchedPlies) {
+
+    const opening = data.opening;
+
+    if (!opening || !opening.name) {
+
+        openingStatus.textContent =
+            "No named opening was found for this position in the Masters database.";
+
+        openingResults.innerHTML = `
+            <div class="opening-card">
+                <h3>Opening not identified</h3>
+                <p class="opening-detail">
+                    Your game may have entered an uncommon variation,
+                    or moved beyond the positions covered by the database.
+                </p>
+                <p class="opening-detail">
+                    Searched ${searchedPlies} opening moves.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    const name = opening.name;
+    const eco = opening.eco || "Not available";
+
+    let category = name;
+
+    if (name.includes(":")) {
+        category = name.split(":")[0].trim();
+    }
+
+    let variation = "Not specified";
+
+    if (name.includes(":")) {
+        variation = name.split(":").slice(1).join(":").trim();
+    }
+
+    openingStatus.textContent =
+        "Opening successfully identified!";
+
+    openingResults.innerHTML = `
+
+        <div class="opening-card">
+
+            <p class="info">IDENTIFIED OPENING</p>
+
+            <h3>${name}</h3>
+
+            <p class="opening-detail">
+                <strong>ECO Code:</strong> ${eco}
+            </p>
+
+            <p class="opening-detail">
+                <strong>Opening Family:</strong> ${category}
+            </p>
+
+            <p class="opening-detail">
+                <strong>Variation:</strong> ${variation}
+            </p>
+
+            <p class="opening-detail">
+                <strong>Moves searched:</strong> ${searchedPlies} plies
+            </p>
+
+            <p class="opening-detail">
+                <strong>Database:</strong> Lichess Masters
+            </p>
+
+        </div>
+    `;
+}
+
+
+// =====================================
+// INITIAL BUTTON STATE
+// =====================================
+
+updateOpeningButton();
+
+// Helper function
+
+
+function finishEngineTask() {
+    engineMode = null;
+
+    engineStatus.textContent = "Analysis completed.";
+
+    analyzeBtn.disabled = !engineReady || moves.length === 0;
+    analyzeGameBtn.disabled = !engineReady || moves.length === 0;
+}
+
 
 </script>
 

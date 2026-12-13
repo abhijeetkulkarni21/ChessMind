@@ -1087,7 +1087,7 @@ function initializeStockfish() {
     try {
 
         stockfishWorker = new Worker(
-            ".stockfish-19-lite-single.js"
+            "./stockfish-19-lite-single.js"
         );
 
         stockfishWorker.onmessage = function(event) {

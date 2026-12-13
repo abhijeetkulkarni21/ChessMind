@@ -946,7 +946,6 @@ analysisIndex = 0;
 
 previousEvaluation = null;
 previousBestMove = null;
-previousSearchInfo = null;
 
 gameAnalysisResults.innerHTML = "";
 gameAnalysisProgress.textContent = "";
@@ -1273,7 +1272,7 @@ let analysisIndex = 0;
 
 let previousEvaluation = null;
 let previousBestMove = null;
-let previousSearchInfo = null;
+
 let classifiedMoves = [];
 
 
@@ -1296,7 +1295,6 @@ analyzeGameBtn.addEventListener("click", function() {
 
     previousEvaluation = null;
     previousBestMove = null;
-    previousSearchInfo = null;
 
     analysisIndex = 0;
 
@@ -1384,7 +1382,6 @@ function handleBestMove(message) {
 // PROCESS EACH POSITION
 // =====================================
 
-
 function processFullGamePosition(bestMove) {
 
     const fen = analysisPositions[analysisIndex];
@@ -1393,26 +1390,43 @@ function processFullGamePosition(bestMove) {
         getWhiteEvaluation(currentSearchInfo, fen);
 
     if (whiteEvaluation === null) {
+
         engineStatus.textContent =
             "Could not read engine evaluation.";
 
         finishEngineTask();
+
         return;
     }
+
+    // Position 0 is the starting position.
+    // Each later position completes evaluation
+    // of the move played before it.
 
     if (analysisIndex > 0) {
 
         const moveIndex = analysisIndex - 1;
+
         const move = analysisMoves[moveIndex];
+
         const mover = move.color;
 
-        const before = mover === "w"
-            ? previousEvaluation
-            : -previousEvaluation;
+        const previousWhiteEval = previousEvaluation;
 
-        const after = mover === "w"
-            ? whiteEvaluation
-            : -whiteEvaluation;
+        const currentWhiteEval = whiteEvaluation;
+
+        // Convert both evaluations into the
+        // perspective of the player who moved.
+
+        const before =
+            mover === "w"
+                ? previousWhiteEval
+                : -previousWhiteEval;
+
+        const after =
+            mover === "w"
+                ? currentWhiteEval
+                : -currentWhiteEval;
 
         const centipawnLoss = Math.max(0, before - after);
 
@@ -1422,45 +1436,32 @@ function processFullGamePosition(bestMove) {
         const isBestMove =
             playedUci === previousBestMove;
 
-        // Was a forced mate available before this move?
-        const missedMate =
-            previousSearchInfo !== null &&
-            previousSearchInfo.type === "mate" &&
-            previousSearchInfo.value > 0 &&
-            !isBestMove;
-
         const classification =
             classifyMove(centipawnLoss, isBestMove);
 
         classifiedMoves.push({
-            number: Math.floor(moveIndex / 2) + 1,
-            color: mover === "w" ? "White" : "Black",
-            san: move.san,
-            classification: classification,
-            loss: centipawnLoss / 100,
-            bestMoveUci: previousBestMove,
-            missedMate: missedMate,
-            missedMateIn: missedMate
-                ? previousSearchInfo.value
-                : null
-        });
+    number: Math.floor(moveIndex / 2) + 1,
+    color: mover === "w" ? "White" : "Black",
+    san: move.san,
+    classification: classification,
+    loss: centipawnLoss / 100,
+    bestMoveUci: previousBestMove
+});
     }
 
-    // Save this position's information before starting
-    // the next search, which resets currentSearchInfo.
     previousEvaluation = whiteEvaluation;
     previousBestMove = bestMove;
-
-    previousSearchInfo = currentSearchInfo
-        ? { ...currentSearchInfo }
-        : null;
 
     analysisIndex++;
 
     if (analysisIndex < analysisPositions.length) {
+
         startNextPositionAnalysis();
+
     } else {
+
         displayFullGameReport();
+
         finishEngineTask();
     }
 }
@@ -2053,12 +2054,6 @@ function detectDiscoveredAttack(position, move) {
     return { detected: false };
 }
 
-function detectCheckmate(position) {
-    return {
-        isCheckmate: position.isCheckmate(),
-        isCheck: position.isCheck()
-    };
-}
 
 function explainMove(index) {
     const explanationBox = document.getElementById("moveExplanation");
@@ -2244,31 +2239,7 @@ if (engineResult && engineResult.bestMoveUci) {
     }
 }
 
-let missedMateHTML = "";
 
-if (engineResult?.missedMate) {
-
-    missedMateHTML = `
-        <div style="margin-top:12px; padding:12px;
-            border-radius:8px;
-            background:rgba(255,104,104,0.12);
-            border:1px solid rgba(255,104,104,0.4);">
-
-            <strong>Missed checkmate opportunity!</strong>
-
-            <p>
-                Stockfish found a forced mate in
-                ${engineResult.missedMateIn} move(s)
-                before your move.
-            </p>
-
-            <p>
-                You played ${move.san} instead of the engine's
-                recommended move.
-            </p>
-        </div>
-    `;
-}
         let engineHTML = `
             <p>Engine assessment is not available yet. Run Analyze Full Game.</p>
         `;
@@ -2378,7 +2349,6 @@ if (engineResult?.missedMate) {
         let sacrificeHTML = "";
         let skewerHTML = "";
         let discoveredAttackHTML = "";
-        let checkHTML = "";
 
         if (sacrificeResult.detected) {
 
@@ -2516,31 +2486,6 @@ if (discoveredResult.detected) {
     `;
 }
 
-// Checkmate and check detection
-const checkResult = detectCheckmate(position);
-
-if (checkResult.isCheckmate) {
-    checkHTML = `
-        <div style="margin-top:12px; padding:12px;
-            border-radius:8px;
-            background:rgba(34,197,94,0.12);
-            border:1px solid rgba(34,197,94,0.4);">
-            <strong>Checkmate!</strong>
-            <p>The opponent's King has no legal escape. The game is over.</p>
-        </div>
-    `;
-} else if (checkResult.isCheck) {
-    checkHTML = `
-        <div style="margin-top:12px; padding:12px;
-            border-radius:8px;
-            background:rgba(245,158,11,0.12);
-            border:1px solid rgba(245,158,11,0.4);">
-            <strong>Check!</strong>
-            <p>Your move attacks the opponent's King. The King must escape, block, or capture the attacking piece.</p>
-        </div>
-    `;
-}
-
 
         let pinHTML = "";
 
@@ -2594,8 +2539,6 @@ if (checkResult.isCheckmate) {
                <h4>Engine assessment</h4>
                 ${engineHTML}
 
-                ${missedMateHTML}
-
                 ${missedCaptureHTML}
 
                 ${forkHTML}
@@ -2607,8 +2550,6 @@ if (checkResult.isCheckmate) {
                 ${skewerHTML}
 
                 ${discoveredAttackHTML}
-
-                ${checkHTML}
 
                 <h4>Piece safety after the move</h4>
         `;
